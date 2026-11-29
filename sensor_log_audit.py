@@ -19,7 +19,9 @@ def audit(path, period, tolerance=0.1):
             raise ValueError('CSV must contain time_s and value columns')
         if any(reader.fieldnames.count(name) != 1 for name in ('time_s', 'value')):
             raise ValueError('time_s and value columns must each appear exactly once')
-        for line, row in enumerate(reader, 2):
+        for row in reader:
+            # DictReader line_num counts physical lines, including quoted multiline records.
+            line = reader.line_num
             if None in row:
                 issues.append(f'line {line}: extra values beyond CSV header')
                 continue

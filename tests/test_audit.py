@@ -52,6 +52,18 @@ class AuditTests(unittest.TestCase):
     def test_cli_missing_file(self):
         self.assertEqual(main(['/no/such/sensor-log.csv', '--period', '1']), 2)
 
+    def test_multiline_records_report_physical_line_numbers(self):
+        data = ('time_s,value,notes\n'
+                '0,1,ok\n'
+                '1,2,"first line\nsecond line",extra\n'
+                'bad,3,ok\n')
+        count, issues = self.check_csv(data)
+        self.assertEqual(count, 1)
+        self.assertEqual(issues, [
+            'line 4: extra values beyond CSV header',
+            'line 5: invalid time or value',
+        ])
+
 
 if __name__ == '__main__':
     unittest.main()
